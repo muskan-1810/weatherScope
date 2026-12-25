@@ -1,0 +1,13 @@
+{
+  "name": "weather-temperature-project",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "train": "node src/train.js",
+    "test": "node --test",
+    "forecast": "node src/forecast.js",
+    "start": "node web/server.js"
+  },
+  "engines": { "node": ">=18" }
+}

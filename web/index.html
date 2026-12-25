@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e34">
+  <title>WeatherScope | Live weather dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><span class="brand-icon">◈</span><div><strong>WeatherScope</strong><small>Weather analytics</small></div></div>
+      <div class="search-wrap">
+        <form id="search-form" role="search">
+          <label class="sr-only" for="city">Search city</label>
+          <input id="city" placeholder="Search a city…" autocomplete="off" minlength="2" required>
+          <button type="submit">Search</button>
+        </form>
+        <div id="results" class="results" hidden></div>
+      </div>
+    </header>
+    <div id="status" class="status" role="status" aria-live="polite">Connecting to weather service…</div>
+    <section class="hero" aria-labelledby="location">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> LIVE CONDITIONS</div>
+        <h1 id="location">London, UK</h1>
+        <p id="local-time">Loading local time…</p>
+        <div class="temperature" id="temperature">—°</div>
+        <p id="condition">Loading conditions…</p>
+      </div>
+      <div id="weather-art" class="weather-art" aria-hidden="true"></div>
+    </section>
+    <section class="facts" aria-label="Current weather details">
+      <article><span>Feels like</span><strong id="feels">—</strong></article>
+      <article><span>Humidity</span><strong id="humidity">—</strong></article>
+      <article><span>Wind speed</span><strong id="wind">—</strong></article>
+      <article><span>Precipitation</span><strong id="rain">—</strong></article>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><div class="eyebrow muted">FORECAST</div><h2>Temperature trend</h2></div>
+        <label class="select-label">Series <select id="series"><option value="provider">Weather forecast</option><option value="model">Project model · London</option></select></label>
+      </div>
+      <p id="chart-note" class="muted">Daily high and low temperatures in °C.</p>
+      <div id="chart" class="chart" role="img" aria-label="Seven-day temperature chart"></div>
+      <div id="legend" class="legend"></div>
+    </section>
+    <section class="panel">
+      <div class="eyebrow muted">OUTLOOK</div><h2>Next 7 days</h2>
+      <div id="days" class="days"></div>
+    </section>
+    <section class="panel model-panel">
+      <div><div class="eyebrow muted">PROJECT MODEL</div><h2>Regression performance</h2>
+      <p class="muted">London ridge regression · rolling one-day evaluation on 2024 data.</p></div>
+      <div class="score"><span>Mean absolute error</span><strong id="mae">—</strong></div>
+    </section>
+    <footer>Weather data via <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>. The project model is trained on historical London data. For educational use.</footer>
+  </main>
+</body>
+</html>

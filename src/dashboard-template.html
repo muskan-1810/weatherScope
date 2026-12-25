@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>London Temperature Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#18313b;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 20px 48px}header{background:#123943;color:white;border-radius:20px;padding:30px}
+header p{color:#c8e4e7;margin:5px 0}h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:6px 0 12px}
+h2{font-size:22px;margin:0 0 12px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}
+article,section{background:white;border:1px solid #d4e1e5;border-radius:16px;padding:20px}
+section{margin-top:16px}.value{font-size:30px;font-weight:700;color:#087e8b}.muted{color:#526973;font-size:14px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+select{font:inherit;border:1px solid #aabfc6;border-radius:8px;padding:8px;background:white;color:inherit}
+svg{display:block;width:100%;height:auto}.legend{display:flex;gap:18px;font-size:14px;flex-wrap:wrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px;border-bottom:1px solid #dce6e9}
+footer{margin-top:20px;color:#526973;font-size:13px}a{color:#087e8b}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Time series · London, UK</div><h1>London Temperature Lab</h1>
+<p>Explore historical temperature patterns and evaluate a regression forecast.</p></header>
+<div class="cards">
+<article><div class="eyebrow">Test MAE</div><div class="value" id="mae"></div><div class="muted">One-day model error</div></article>
+<article><div class="eyebrow">Baseline MAE</div><div class="value" id="baseline"></div><div class="muted">Previous day as prediction</div></article>
+<article><div class="eyebrow">Test samples</div><div class="value" id="count"></div><div class="muted">Held-out days in 2024</div></article>
+</div>
+<section>
+<div class="toolbar"><h2>Temperature explorer</h2>
+<label>View <select id="view"><option value="monthly">Monthly history</option><option value="test">2024 test predictions</option></select></label></div>
+<div id="legend" class="legend"></div>
+<svg id="chart" viewBox="0 0 900 330" role="img" aria-label="Temperature time series"></svg>
+<p id="caption" class="muted"></p>
+</section>
+<section><h2>Seven-day forecast example</h2><p class="muted">Recursive predictions after the archive ends on 31 December 2024. This is a historical example.</p>
+<table><thead><tr><th>Date</th><th>Predicted temperature</th></tr></thead><tbody id="forecast"></tbody></table></section>
+<footer>Data via <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a> · CC BY 4.0. Gridded historical data. Educational model.</footer>
+</main>
+<script>
+const data = /* PROJECT_DATA */;
+const byId = id => document.getElementById(id);
+byId('mae').textContent = data.report.test.model.mae.toFixed(2) + ' °C';
+byId('baseline').textContent = data.report.test.persistence.mae.toFixed(2) + ' °C';
+byId('count').textContent = data.report.test.model.count;
+for (const row of data.future) {
+  const tr = document.createElement('tr');
+  for (const value of [row.date, row.temp.toFixed(1) + ' °C']) {
+    const td = document.createElement('td'); td.textContent = value; tr.append(td);
+  }
+  byId('forecast').append(tr);
+}
+function draw() {
+  const test = byId('view').value === 'test';
+  const rows = test ? data.predictions : data.monthly;
+  const colors = test ? ['#087e8b','#c45b26'] : ['#087e8b'];
+  const names = test ? ['Actual','Predicted'] : ['Monthly mean'];
+  const series = test ? [rows.map(r=>r.temp), rows.map(r=>r.predicted)] : [rows.map(r=>r.temp)];
+  const flat = series.flat();
+  const lo = Math.floor(Math.min(...flat) / 5) * 5;
+  const hi = Math.ceil(Math.max(...flat) / 5) * 5;
+  const x = i => 55 + 820 * i / (rows.length - 1);
+  const y = v => 282 - 250 * (v - lo) / Math.max(5, hi - lo);
+  let svg = '';
+  for (let v=lo;v<=hi;v+=5) {
+    svg += '<line x1="55" x2="875" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#dce6e9"/>';
+    svg += '<text x="45" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="#526973">'+v+'°</text>';
+  }
+  const ticks = test ? [0,90,181,273,365] : [0,24,48,72,96,119];
+  for (const i of ticks) if (i < rows.length)
+    svg += '<text x="'+x(i)+'" y="308" text-anchor="middle" font-size="12" fill="#526973">'+rows[i].date+'</text>';
+  series.forEach((s,j) => {
+    const pts = s.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+    svg += '<polyline fill="none" stroke="'+colors[j]+'" stroke-width="'+(test?1.7:2.7)+'" stroke-linejoin="round" points="'+pts+'"/>';
+  });
+  byId('chart').innerHTML = svg;
+  byId('legend').innerHTML = names.map((name,i)=>'<span><i class="dot" style="background:'+colors[i]+'"></i>'+name+'</span>').join('');
+  byId('caption').textContent = test ? 'Rolling one-day predictions on the held-out year. Each prediction uses prior actual temperatures.' : 'Monthly averages of daily mean temperature, January 2015 through December 2024.';
+}
+byId('view').addEventListener('change', draw); draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "location": "London, UK",
+  "units": "degrees Celsius",
+  "evaluation": "Rolling one-day-ahead; each day uses previously observed temperatures",
+  "splits": {
+    "train": 2922,
+    "validation": 365,
+    "test": 366
+  },
+  "alpha": 1,
+  "validationCandidates": [
+    {
+      "alpha": 1,
+      "mae": 1.3975656368153115
+    },
+    {
+      "alpha": 0.1,
+      "mae": 1.397571654690468
+    },
+    {
+      "alpha": 10,
+      "mae": 1.3976376647947695
+    },
+    {
+      "alpha": 100,
+      "mae": 1.401564946835024
+    }
+  ],
+  "test": {
+    "model": {
+      "count": 366,
+      "mae": 1.4008846323970832,
+      "rmse": 1.8396288188289855
+    },
+    "persistence": {
+      "count": 366,
+      "mae": 1.5234972677595626,
+      "rmse": 1.9842825023620823
+    }
+  },
+  "weeklyOriginBacktest": [
+    {
+      "day": 1,
+      "model": {
+        "count": 52,
+        "mae": 1.2992022376696695,
+        "rmse": 1.7559694653943048
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 1.5365384615384614,
+        "rmse": 1.9803360243228343
+      }
+    },
+    {
+      "day": 2,
+      "model": {
+        "count": 52,
+        "mae": 1.8538666079265544,
+        "rmse": 2.3257432296056284
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 2.1750000000000003,
+        "rmse": 2.7801840005515963
+      }
+    },
+    {
+      "day": 3,
+      "model": {
+        "count": 52,
+        "mae": 2.325814572261525,
+        "rmse": 2.9074716213238387
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 2.7019230769230775,
+        "rmse": 3.5096844039578
+      }
+    },
+    {
+      "day": 4,
+      "model": {
+        "count": 52,
+        "mae": 2.2166331718568215,
+        "rmse": 2.9815398561970627
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 2.6346153846153846,
+        "rmse": 3.6142346780047787
+      }
+    },
+    {
+      "day": 5,
+      "model": {
+        "count": 52,
+        "mae": 2.1102022139422223,
+        "rmse": 2.658460644272276
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 2.659615384615385,
+        "rmse": 3.324703572674389
+      }
+    },
+    {
+      "day": 6,
+      "model": {
+        "count": 52,
+        "mae": 2.0306759651449067,
+        "rmse": 2.562999655358383
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 2.786538461538461,
+        "rmse": 3.42656477450028
+      }
+    },
+    {
+      "day": 7,
+      "model": {
+        "count": 52,
+        "mae": 2.102767345996988,
+        "rmse": 2.7855876959511447
+      },
+      "persistence": {
+        "count": 52,
+        "mae": 3.2442307692307697,
+        "rmse": 3.7371060378936987
+      }
+    }
+  ]
+}
